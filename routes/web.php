@@ -3,15 +3,19 @@
 use App\Http\Controllers\Admin\ArticuloController;
 use App\Http\Controllers\Admin\EscalaController;
 use App\Http\Controllers\Admin\EspecialistaController;
+use App\Http\Controllers\PublicoController;
+use App\Http\Controllers\SesionController;
 use App\Http\Middleware\AdminAuth;
 use App\Models\Articulo;
 use App\Models\Escala;
 use App\Models\Especialista;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PublicoController;
 
-// ---------- Página pública ----------
+// ---------- Página pública (visitantes) ----------
 Route::get('/', [PublicoController::class, 'inicio'])->name('home');
 
 Route::get('/especialistas/{especialista:url_amigable}', [PublicoController::class, 'especialista'])
@@ -19,34 +23,50 @@ Route::get('/especialistas/{especialista:url_amigable}', [PublicoController::cla
 
 Route::get('/blog/{articulo:url_amigable}', [PublicoController::class, 'articulo'])->name('articulos.show');
 
-Route::get('/evaluate/{escala}', [PublicoController::class, 'escala'])->name('escalas.show');
-Route::post('/evaluate/{escala}', [PublicoController::class, 'resultadoEscala'])->name('escalas.resultado');
+// ---------- Cuenta (sitio público) ----------
+Route::middleware('guest')->group(function () {
+    Route::get('/ingresar', [SesionController::class, 'mostrarLogin'])->name('login');
+    Route::post('/ingresar', [SesionController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
+    Route::get('/registro', [SesionController::class, 'mostrarRegistro'])->name('registro');
+    Route::post('/registro', [SesionController::class, 'registrar'])->middleware('throttle:5,1')->name('registro.post');
+});
+Route::post('/salir', [SesionController::class, 'salir'])->name('salir');
 
-// ---------- Panel administrativo ----------
+// ---------- Escalas: requieren cuenta (paciente, agendador o administrador) ----------
+Route::middleware('auth')->group(function () {
+    Route::get('/evaluate/{escala}', [PublicoController::class, 'escala'])->name('escalas.show');
+    Route::post('/evaluate/{escala}', [PublicoController::class, 'resultadoEscala'])->name('escalas.resultado');
+});
+
+// ---------- Panel administrativo (solo rol administrador) ----------
 Route::prefix('gestion-stm')->name('admin.')->group(function () {
 
-    Route::get('login', fn () => session('admin_auth')
+    Route::get('login', fn () => (Auth::check() && Auth::user()->esAdministrador())
         ? redirect()->route('admin.dashboard')
         : view('admin.auth.login'))->name('login');
 
     Route::post('login', function (Request $request) {
-        $request->validate(['user' => 'required', 'password' => 'required']);
+        $datos = $request->validate(['email' => 'required|email', 'password' => 'required']);
 
-        $ok = hash_equals((string) env('ADMIN_USER'), (string) $request->user)
-           && hash_equals((string) env('ADMIN_PASSWORD'), (string) $request->password);
+        $user = User::where('email', $datos['email'])->first();
 
-        if (! $ok) {
-            return back()->withErrors(['credenciales' => 'Usuario o contraseña incorrectos.'])->onlyInput('user');
+        if (! $user || ! $user->activo || ! $user->esAdministrador()
+            || ! Hash::check($datos['password'], $user->password)) {
+            return back()->withErrors(['credenciales' => 'Credenciales incorrectas o sin permiso de administrador.'])
+                ->onlyInput('email');
         }
 
+        Auth::login($user);
         $request->session()->regenerate();
-        session(['admin_auth' => true]);
+
         return redirect()->route('admin.dashboard');
     })->middleware('throttle:5,1')->name('login.post');
 
     Route::post('logout', function (Request $request) {
+        Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect()->route('admin.login');
     })->name('logout');
 

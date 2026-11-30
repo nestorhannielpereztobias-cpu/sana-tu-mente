@@ -122,7 +122,27 @@
           <li class="nav-item"><a class="nav-link" href="{{ url('/#blog') }}">Blog</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ url('/#escalas') }}">Evaluate</a></li>
           <li class="nav-item"><a class="nav-link btn btn-primary text-white px-3" href="{{ url('/#contacto') }}">Contacto</a></li>
-        </ul>
+                    @auth
+            <li class="nav-item dropdown">
+              <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle me-1"></i>{{ \Illuminate\Support\Str::limit(auth()->user()->name, 18) }}
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                <li><span class="dropdown-item-text small text-capitalize">Rol: {{ auth()->user()->rol }}</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="POST" action="{{ route('salir') }}">
+                    @csrf
+                    <button class="dropdown-item">Salir</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          @else
+            <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Ingresar</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ route('registro') }}">Registrarme</a></li>
+          @endauth
+          </ul>
       </div>
     </div>
   </nav>
