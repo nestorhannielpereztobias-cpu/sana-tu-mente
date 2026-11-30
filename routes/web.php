@@ -3,9 +3,11 @@
 use App\Http\Controllers\Admin\ArticuloController;
 use App\Http\Controllers\Admin\EscalaController;
 use App\Http\Controllers\Admin\EspecialistaController;
+use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\PublicoController;
 use App\Http\Controllers\SesionController;
 use App\Http\Middleware\AdminAuth;
+use App\Http\Middleware\CuentaActiva;
 use App\Models\Articulo;
 use App\Models\Escala;
 use App\Models\Especialista;
@@ -33,7 +35,7 @@ Route::middleware('guest')->group(function () {
 Route::post('/salir', [SesionController::class, 'salir'])->name('salir');
 
 // ---------- Escalas: requieren cuenta (paciente, agendador o administrador) ----------
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', CuentaActiva::class])->group(function () {
     Route::get('/evaluate/{escala}', [PublicoController::class, 'escala'])->name('escalas.show');
     Route::post('/evaluate/{escala}', [PublicoController::class, 'resultadoEscala'])->name('escalas.resultado');
 });
@@ -77,6 +79,7 @@ Route::prefix('gestion-stm')->name('admin.')->group(function () {
                 'specialists' => Especialista::count(),
                 'posts' => Articulo::count(),
                 'scales' => Escala::count(),
+                'users' => User::count(),
             ],
         ]))->name('dashboard');
 
@@ -86,5 +89,7 @@ Route::prefix('gestion-stm')->name('admin.')->group(function () {
             ->parameters(['posts' => 'articulo'])->except('show');
         Route::resource('scales', EscalaController::class)
             ->parameters(['scales' => 'escala'])->except('show');
+        Route::resource('users', UsuarioController::class)
+            ->parameters(['users' => 'usuario'])->only(['index', 'edit', 'update']);
     });
 });
