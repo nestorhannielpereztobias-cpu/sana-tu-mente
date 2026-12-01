@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\EstadisticaController;
 
 // ---------- Página pública (visitantes) ----------
 Route::get('/', [PublicoController::class, 'inicio'])->name('home');
@@ -93,5 +94,6 @@ Route::prefix('gestion-stm')->name('admin.')->group(function () {
             ->parameters(['scales' => 'escala'])->except('show');
         Route::resource('users', UsuarioController::class)
             ->parameters(['users' => 'usuario'])->only(['index', 'edit', 'update']);
+        Route::get('stats', [EstadisticaController::class, 'index'])->name('stats.index');
     });
 });
