@@ -21,6 +21,7 @@
               <td>{{ $e->area }}</td>
               <td><span class="badge {{ $e->activo ? 'bg-success' : 'bg-secondary' }}">{{ $e->activo ? 'Visible' : 'Oculto' }}</span></td>
               <td class="text-end">
+                <a href="{{ route('admin.horarios.edit', $e) }}" class="btn btn-sm btn-outline-secondary" title="Horario"><i class="bi bi-calendar-week"></i></a>
                 <a href="{{ route('admin.specialists.edit', $e) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                 <form action="{{ route('admin.specialists.destroy', $e) }}" method="POST" class="d-inline js-delete">
                   @csrf @method('DELETE')

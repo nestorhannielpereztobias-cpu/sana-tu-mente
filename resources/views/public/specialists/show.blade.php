@@ -99,6 +99,49 @@
             </ul>
           </div>
         @endif
+
+        {{-- Horarios y agenda --}}
+        @php $puede = auth()->check() && auth()->user()->puedeAgendar(); @endphp
+        <div class="card border-0 shadow-sm p-4 mb-4" id="agenda">
+          <h2 class="h5 fw-bold text-primary mb-3">Horarios disponibles</h2>
+
+          @error('fecha_hora')<div class="alert alert-danger py-2">{{ $message }}</div>@enderror
+
+          @if(empty($espacios))
+            <p class="text-muted mb-0">Por ahora no hay horarios disponibles. Contáctanos por WhatsApp.</p>
+          @else
+            @guest
+              <div class="alert alert-info small">Para reservar, <a href="{{ route('login') }}">ingresa</a> con una cuenta de agendador.</div>
+            @else
+              @unless($puede)
+                <div class="alert alert-info small">Tu cuenta es de paciente. Para agendar citas, solicita al administrador el rol de agendador.</div>
+              @endunless
+            @endguest
+
+            @if($puede)
+              <form method="POST" action="{{ route('citas.store', $especialista->url_amigable) }}"
+                    onsubmit="return confirm('¿Confirmar esta cita?')">
+                @csrf
+            @endif
+
+            @foreach($espacios as $dia)
+              <p class="fw-semibold mb-1 mt-3 text-capitalize">{{ $dia['fecha']->locale('es')->isoFormat('dddd D [de] MMMM') }}</p>
+              <div class="d-flex flex-wrap gap-2">
+                @foreach($dia['espacios'] as $hora => $e)
+                  @if($puede)
+                    <button type="submit" name="fecha_hora" value="{{ $e['valor'] }}" class="btn btn-outline-primary btn-sm">{{ $hora }}</button>
+                  @else
+                    <span class="badge bg-primary-subtle text-primary fw-normal px-3 py-2">{{ $hora }}</span>
+                  @endif
+                @endforeach
+              </div>
+            @endforeach
+
+            @if($puede)
+              </form>
+            @endif
+          @endif
+        </div>
       </div>
 
       <div class="col-lg-4">

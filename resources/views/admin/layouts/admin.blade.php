@@ -32,6 +32,7 @@
           <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.scales.*') ? 'active' : '' }}" href="{{ route('admin.scales.index') }}">Escalas</a></li>
           <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">Usuarios</a></li>
           <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.stats.*') ? 'active' : '' }}" href="{{ route('admin.stats.index') }}">Estadísticas</a></li>
+          <li class="nav-item"><a class="nav-link {{ request()->routeIs('admin.agenda.*') ? 'active' : '' }}" href="{{ route('admin.agenda.index') }}">Citas</a></li>
         </ul>
         <div class="d-flex gap-2">
           <a href="{{ url('/') }}" target="_blank" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i>Ver sitio</a>

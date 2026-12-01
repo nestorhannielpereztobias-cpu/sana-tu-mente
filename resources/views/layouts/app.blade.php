@@ -130,6 +130,9 @@
               <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
                 <li><span class="dropdown-item-text small text-capitalize">Rol: {{ auth()->user()->rol }}</span></li>
                 <li><a class="dropdown-item" href="{{ route('resultados.index') }}">Mis resultados</a></li>
+                @if(auth()->user()->puedeAgendar())
+                <li><a class="dropdown-item" href="{{ route('citas.index') }}">Mis citas</a></li>
+                @endif
                 <li><hr class="dropdown-divider"></li>
                 <li>
                   <form method="POST" action="{{ route('salir') }}">

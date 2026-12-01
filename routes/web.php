@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\EstadisticaController;
+use App\Http\Controllers\Admin\AgendaController;
+use App\Http\Controllers\Admin\HorarioController;
+use App\Http\Controllers\CitaController;
 
 // ---------- Página pública (visitantes) ----------
 Route::get('/', [PublicoController::class, 'inicio'])->name('home');
@@ -41,6 +44,9 @@ Route::middleware(['auth', CuentaActiva::class])->group(function () {
     Route::post('/evaluate/{escala}', [PublicoController::class, 'resultadoEscala'])->name('escalas.resultado');
     Route::get('/mis-resultados', [PublicoController::class, 'misResultados'])->name('resultados.index');
     Route::get('/mis-resultados/{resultado}', [PublicoController::class, 'verResultado'])->name('resultados.show');
+    Route::post('/especialistas/{especialista:url_amigable}/citas', [CitaController::class, 'agendar'])->name('citas.store');
+    Route::get('/mis-citas', [CitaController::class, 'index'])->name('citas.index');
+    Route::patch('/mis-citas/{cita}/cancelar', [CitaController::class, 'cancelar'])->name('citas.cancelar');
 });
 
 // ---------- Panel administrativo (solo rol administrador) ----------
@@ -95,5 +101,9 @@ Route::prefix('gestion-stm')->name('admin.')->group(function () {
         Route::resource('users', UsuarioController::class)
             ->parameters(['users' => 'usuario'])->only(['index', 'edit', 'update']);
         Route::get('stats', [EstadisticaController::class, 'index'])->name('stats.index');
+        Route::get('specialists/{especialista}/horarios', [HorarioController::class, 'edit'])->name('horarios.edit');
+        Route::put('specialists/{especialista}/horarios', [HorarioController::class, 'update'])->name('horarios.update');
+        Route::get('citas', [AgendaController::class, 'index'])->name('agenda.index');
+        Route::patch('citas/{cita}/cancelar', [AgendaController::class, 'cancelar'])->name('agenda.cancelar');
     });
 });

@@ -22,9 +22,12 @@ class PublicoController extends Controller
     public function especialista(Especialista $especialista)
     {
         abort_unless($especialista->activo, 404);
-        $especialista->load('servicios', 'padecimientos', 'formaciones');
+        $especialista->load('servicios', 'padecimientos', 'formaciones', 'horarios');
 
-        return view('public.specialists.show', ['especialista' => $especialista]);
+        return view('public.specialists.show', [
+            'especialista' => $especialista,
+            'espacios' => $especialista->espaciosLibres(),
+        ]);
     }
 
     public function articulo(Articulo $articulo)
