@@ -129,6 +129,7 @@
               </button>
               <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
                 <li><span class="dropdown-item-text small text-capitalize">Rol: {{ auth()->user()->rol }}</span></li>
+                <li><a class="dropdown-item" href="{{ route('resultados.index') }}">Mis resultados</a></li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
                   <form method="POST" action="{{ route('salir') }}">

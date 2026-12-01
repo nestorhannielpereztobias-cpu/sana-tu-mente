@@ -38,6 +38,8 @@ Route::post('/salir', [SesionController::class, 'salir'])->name('salir');
 Route::middleware(['auth', CuentaActiva::class])->group(function () {
     Route::get('/evaluate/{escala}', [PublicoController::class, 'escala'])->name('escalas.show');
     Route::post('/evaluate/{escala}', [PublicoController::class, 'resultadoEscala'])->name('escalas.resultado');
+    Route::get('/mis-resultados', [PublicoController::class, 'misResultados'])->name('resultados.index');
+    Route::get('/mis-resultados/{resultado}', [PublicoController::class, 'verResultado'])->name('resultados.show');
 });
 
 // ---------- Panel administrativo (solo rol administrador) ----------

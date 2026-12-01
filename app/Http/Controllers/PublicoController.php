@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Articulo;
 use App\Models\Escala;
 use App\Models\Especialista;
+use App\Models\ResultadoEscala;
 use Illuminate\Http\Request;
 
 class PublicoController extends Controller
@@ -41,7 +42,7 @@ class PublicoController extends Controller
         return view('public.scales.show', ['escala' => $escala]);
     }
 
-    // Calcula el resultado y lo muestra. No se guarda nada en la BD.
+    // Calcula el resultado, lo guarda y redirige a su página
     public function resultadoEscala(Request $request, Escala $escala)
     {
         abort_unless($escala->activa, 404);
@@ -64,6 +65,34 @@ class PublicoController extends Controller
         $maximo = $escala->preguntas->sum(fn ($p) => $p->respuestas->max('puntos'));
         $rango = $escala->rangos->first(fn ($r) => $total >= $r->minimo && $total <= $r->maximo);
 
-        return view('public.scales.resultado', compact('escala', 'total', 'maximo', 'rango'));
+        $resultado = ResultadoEscala::create([
+            'user_id' => $request->user()->id,
+            'escala_id' => $escala->id,
+            'escala_nombre' => $escala->nombre,
+            'rol_usuario' => $request->user()->rol,
+            'puntaje' => $total,
+            'puntaje_maximo' => $maximo,
+            'rango_minimo' => $rango?->minimo,
+            'rango_maximo' => $rango?->maximo,
+            'rango_texto' => $rango?->texto,
+        ]);
+
+        return redirect()->route('resultados.show', $resultado);
+    }
+
+    public function misResultados(Request $request)
+    {
+        return view('public.scales.mis-resultados', [
+            'resultados' => ResultadoEscala::where('user_id', $request->user()->id)
+                ->orderByDesc('creado_en')->paginate(10),
+        ]);
+    }
+
+    public function verResultado(Request $request, ResultadoEscala $resultado)
+    {
+        // Cada usuario solo ve sus propios resultados
+        abort_unless($resultado->user_id === $request->user()->id, 404);
+
+        return view('public.scales.resultado', compact('resultado'));
     }
 }
